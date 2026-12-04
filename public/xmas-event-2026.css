@@ -1,0 +1,517 @@
+/* ==========================================================================
+   218 family survivor — 2026 聖誕限定活動「你有大冰：搶奪 Elsa 的貝貝貝如塔」
+   活動期間：2026/12/03 ~ 2026/12/31（台灣時間）
+   完全獨立模組樣式表：移除本檔案後不影響原遊戲本體任何介面與功能。
+   ========================================================================== */
+
+/* 大廳柔和飄雪層（完全不阻擋點擊，僅在大廳顯示） */
+.xmas-snow-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.xmas-snowflake {
+  position: absolute;
+  top: -24px;
+  color: rgba(224, 242, 254, 0.85);
+  text-shadow: 0 0 8px rgba(125, 211, 252, 0.65);
+  user-select: none;
+  animation-name: xmasSnowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes xmasSnowFall {
+  0% {
+    transform: translate3d(0, -24px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(26px, 105vh, 0) rotate(260deg);
+    opacity: 0;
+  }
+}
+
+/* 大廳角落節慶裝飾（花環、鈴鐺、小聖誕樹、禮物，不擋 HUD 與按鈕） */
+.xmas-lobby-decos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.xmas-garland-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 16px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.2), transparent);
+}
+
+.xmas-bulb {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  animation: xmasBulbTwinkle 2.2s ease-in-out infinite alternate;
+}
+
+.xmas-bulb:nth-child(3n) { background: #fb7185; box-shadow: 0 0 8px #fb7185; animation-delay: 0.1s; }
+.xmas-bulb:nth-child(3n+1) { background: #fde047; box-shadow: 0 0 8px #fde047; animation-delay: 0.7s; }
+.xmas-bulb:nth-child(3n+2) { background: #67e8f9; box-shadow: 0 0 8px #67e8f9; animation-delay: 1.3s; }
+
+@keyframes xmasBulbTwinkle {
+  from { opacity: 0.5; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1.1); }
+}
+
+.xmas-corner-deco {
+  position: absolute;
+  font-size: 18px;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+  opacity: 0.92;
+}
+.xmas-corner-tl { top: 8px; left: 10px; }
+.xmas-corner-tr { top: 8px; right: 10px; }
+.xmas-corner-bl { bottom: 6px; left: 10px; font-size: 16px; }
+.xmas-corner-br { bottom: 6px; right: 10px; font-size: 16px; }
+
+/* 大廳聖誕活動入口卡片 */
+.xmas-entry-btn {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  border: 1.5px solid rgba(125, 211, 252, 0.72);
+  background: linear-gradient(135deg, rgba(12, 42, 82, 0.94) 0%, rgba(22, 68, 96, 0.92) 55%, rgba(127, 29, 45, 0.92) 100%);
+  box-shadow: 0 6px 20px rgba(14, 165, 233, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  padding: 10px 12px;
+  min-height: 54px;
+  color: #f8fafc;
+  text-align: left;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease;
+  overflow: hidden;
+}
+
+.xmas-entry-btn:hover {
+  transform: translateY(-1px);
+  border-color: #fde047;
+  box-shadow: 0 8px 24px rgba(56, 189, 248, 0.38);
+}
+
+.xmas-entry-btn:active {
+  transform: scale(0.985);
+}
+
+.xmas-entry-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #fde047;
+  color: #082f49;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.1;
+  box-shadow: 0 2px 8px rgba(250, 204, 21, 0.45);
+}
+
+/* 活動專屬全螢幕模態框 */
+.xmas-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  background: radial-gradient(circle at top, rgba(14, 52, 92, 0.88), rgba(4, 10, 24, 0.94));
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.xmas-modal-backdrop.hidden {
+  display: none !important;
+}
+
+.xmas-modal-panel {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  border: 2px solid rgba(125, 211, 252, 0.65);
+  background: linear-gradient(172deg, #0b1f3f 0%, #081226 56%, #180f20 100%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.76), 0 0 36px rgba(56, 189, 248, 0.22);
+  overflow: hidden;
+  color: #f8fafc;
+}
+
+.xmas-modal-header {
+  position: relative;
+  padding: 13px 18px;
+  border-bottom: 1px solid rgba(186, 230, 253, 0.2);
+  background: linear-gradient(120deg, rgba(14, 116, 144, 0.42), rgba(190, 18, 60, 0.32));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.xmas-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 主次雙欄佈局：左側核心玩法（副本與每日任務），右側精簡進度條＋點開放大補給站 */
+.xmas-layout-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (min-width: 840px) {
+  .xmas-layout-grid {
+    grid-template-columns: minmax(0, 1fr) 292px;
+  }
+}
+
+.xmas-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.xmas-side-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.xmas-section-card {
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(8, 20, 44, 0.82);
+  padding: 13px 15px;
+}
+
+/* 副本主視覺卡片與三階段步進條 */
+.xmas-dungeon-hero {
+  border-radius: 18px;
+  border: 1.5px solid rgba(103, 232, 249, 0.5);
+  background: linear-gradient(145deg, rgba(12, 54, 88, 0.72), rgba(9, 20, 44, 0.92) 58%, rgba(88, 18, 36, 0.55));
+  padding: 14px 16px;
+  box-shadow: 0 10px 26px rgba(2, 132, 199, 0.16);
+}
+
+.xmas-phase-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .xmas-phase-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+.xmas-phase-step {
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(9, 17, 34, 0.75);
+  padding: 8px 10px;
+}
+
+.xmas-phase-step.is-boss {
+  border-color: rgba(251, 113, 133, 0.42);
+  background: linear-gradient(145deg, rgba(76, 15, 34, 0.55), rgba(15, 23, 42, 0.82));
+}
+
+.xmas-quest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+/* 右側側欄：直式進度軌道 + 點擊節點直接領獎/放大 */
+.xmas-rail-card {
+  border-radius: 16px;
+  border: 1px solid rgba(125, 211, 252, 0.3);
+  background: rgba(7, 17, 38, 0.88);
+  padding: 12px 13px;
+}
+
+.xmas-rail-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 24px;
+  margin-top: 10px;
+}
+
+.xmas-rail-line-bg {
+  position: absolute;
+  left: 8px;
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+
+.xmas-rail-line-fill {
+  width: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #38bdf8, #fde047);
+  transition: height 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.xmas-rail-node {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.85);
+  padding: 6px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, background 0.14s ease;
+}
+
+.xmas-rail-node:hover {
+  transform: translateX(2px);
+  border-color: rgba(125, 211, 252, 0.65);
+}
+
+.xmas-rail-node::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translateY(-50%);
+  border-radius: 9999px;
+  border: 2px solid #475569;
+  background: #0f172a;
+}
+
+.xmas-rail-node.is-claimable {
+  border-color: rgba(250, 204, 21, 0.9);
+  background: linear-gradient(135deg, rgba(14, 72, 108, 0.72), rgba(30, 41, 59, 0.95));
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.2);
+}
+
+.xmas-rail-node.is-claimable::before {
+  border-color: #fde047;
+  background: #facc15;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.85);
+}
+
+.xmas-rail-node.is-claimed {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(6, 48, 38, 0.42);
+}
+
+.xmas-rail-node.is-claimed::before {
+  border-color: #34d399;
+  background: #10b981;
+}
+
+/* 右側精簡補給站入口卡片（點開放大兌換，不遮擋主畫面） */
+.xmas-supply-mini {
+  border-radius: 16px;
+  border: 1.5px solid rgba(251, 191, 36, 0.38);
+  background: linear-gradient(155deg, rgba(66, 32, 6, 0.45), rgba(15, 23, 42, 0.92));
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.xmas-supply-mini.is-locked {
+  border-color: rgba(148, 163, 184, 0.25);
+  background: rgba(10, 18, 36, 0.85);
+}
+
+/* 點開放大檢視的子彈窗（獎勵全覽 & 補給站兌換） */
+.xmas-submodal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: rgba(3, 8, 20, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  animation: xmasSubmodalFade 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.xmas-submodal-backdrop.hidden {
+  display: none !important;
+}
+
+.xmas-submodal-card {
+  width: 100%;
+  max-width: 680px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  border: 2px solid rgba(253, 224, 71, 0.65);
+  background: linear-gradient(168deg, #0f2547 0%, #09142b 62%, #24101d 100%);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.82), 0 0 32px rgba(56, 189, 248, 0.22);
+  overflow: hidden;
+  animation: xmasSubmodalZoom 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes xmasSubmodalFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes xmasSubmodalZoom {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.xmas-milestone-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.xmas-milestone-card {
+  border-radius: 14px;
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.85);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.xmas-milestone-card.is-claimable {
+  border-color: rgba(250, 204, 21, 0.85);
+  background: linear-gradient(145deg, rgba(14, 72, 108, 0.65), rgba(30, 41, 59, 0.92));
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.24);
+}
+
+.xmas-milestone-card.is-claimed {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(6, 48, 38, 0.45);
+}
+
+/* 按鈕規格（確保 >= 40px 可點擊高度與爽快微動畫） */
+.xmas-btn-primary {
+  border-radius: 11px;
+  padding: 9px 14px;
+  min-height: 40px;
+  font-weight: 900;
+  font-size: 12px;
+  color: #082f49;
+  background: linear-gradient(90deg, #67e8f9, #fef08a);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
+}
+
+.xmas-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.xmas-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.xmas-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.xmas-btn-outline {
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-height: 40px;
+  font-weight: 800;
+  font-size: 12px;
+  color: #e0f2fe;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, background 0.14s ease;
+}
+
+.xmas-btn-outline:hover:not(:disabled) {
+  border-color: #fde047;
+  background: rgba(14, 116, 144, 0.35);
+}
+
+.xmas-btn-festive {
+  border-radius: 12px;
+  padding: 11px 18px;
+  min-height: 44px;
+  font-weight: 900;
+  font-size: 13px;
+  color: #fff;
+  background: linear-gradient(110deg, #dc2626, #be123c 55%, #0284c7);
+  border: 1.5px solid rgba(253, 224, 71, 0.75);
+  box-shadow: 0 6px 18px rgba(225, 29, 72, 0.35);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
+}
+
+.xmas-btn-festive:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.xmas-btn-festive:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.xmas-btn-festive:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snowflake,
+  .xmas-bulb,
+  .xmas-submodal-backdrop,
+  .xmas-submodal-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
