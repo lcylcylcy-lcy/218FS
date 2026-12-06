@@ -305,6 +305,36 @@ async function hashSecretBrowser(secret?: string): Promise<string> {
   return `fnv_${(h1 >>> 0).toString(16)}`;
 }
 
+const FETCH_TIMEOUT_TOKEN = Symbol('fetch-timeout');
+
+async function fetchWithSoftTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number
+): Promise<{ timedOut: true } | { timedOut: false; resp: Response }> {
+  const { signal, ...restInit } = init;
+  if (signal?.aborted) {
+    throw Object.assign(new Error('Request aborted'), { name: 'AbortError' });
+  }
+  const cleanInit: RequestInit = signal ? { ...restInit, signal } : restInit;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const fetchPromise = fetch(url, cleanInit);
+  // Prevent unhandled promise rejection warnings if timeout resolves first
+  fetchPromise.catch(() => undefined);
+  const timeoutPromise = new Promise<typeof FETCH_TIMEOUT_TOKEN>((resolve) => {
+    timer = setTimeout(() => resolve(FETCH_TIMEOUT_TOKEN), timeoutMs);
+  });
+  try {
+    const result = await Promise.race([fetchPromise, timeoutPromise]);
+    if (result === FETCH_TIMEOUT_TOKEN) {
+      return { timedOut: true };
+    }
+    return { timedOut: false, resp: result };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function tryApiFetch<T = Record<string, unknown>>(
   url: string,
   init: RequestInit
@@ -316,14 +346,14 @@ async function tryApiFetch<T = Record<string, unknown>>(
     return { available: false, networkError: true };
   }
   for (let attempt = 0; attempt < 2; attempt++) {
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), 20_000) : null;
     let timedOut = false;
     try {
-      const resp = await fetch(url, {
-        ...init,
-        signal: init.signal || controller?.signal,
-      });
+      const outcome = await fetchWithSoftTimeout(url, init, 20_000);
+      if (outcome.timedOut) {
+        timedOut = true;
+        return { available: false, networkError: true };
+      }
+      const resp = outcome.resp;
       const contentType = String(resp.headers.get('content-type') || '').toLowerCase();
       if (resp.status === 404 || resp.status === 405 || !contentType.includes('application/json')) {
         backendMode = 'direct';
@@ -344,8 +374,6 @@ async function tryApiFetch<T = Record<string, unknown>>(
         continue;
       }
       return { available: false, networkError: true };
-    } finally {
-      if (timer) clearTimeout(timer);
     }
   }
   return { available: false, networkError: true };
@@ -359,30 +387,31 @@ async function postAppsScriptWebhook<T = Record<string, unknown>>(
   if (!webhookUrl) {
     throw new Error('尚未設定 Google Apps Script Webhook 網址');
   }
-  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = controller ? setTimeout(() => controller.abort(), 15_000) : null;
-  try {
-    const resp = await fetch(webhookUrl, {
+  const outcome = await fetchWithSoftTimeout(
+    webhookUrl,
+    {
       method: 'POST',
       mode: 'cors',
       credentials: 'omit',
       redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action, ...payload }),
-      signal: controller?.signal,
-    });
-    const text = await resp.text();
-    if (!resp.ok) {
-      throw new Error(`Webhook HTTP ${resp.status}`);
-    }
-    const parsed = JSON.parse(text) as T;
-    if (!parsed || typeof parsed !== 'object') {
-      throw new Error('Webhook 回傳格式錯誤');
-    }
-    return parsed;
-  } finally {
-    if (timer) clearTimeout(timer);
+    },
+    15_000
+  );
+  if (outcome.timedOut) {
+    throw new Error('連線逾時，請稍後再試');
   }
+  const resp = outcome.resp;
+  const text = await resp.text();
+  if (!resp.ok) {
+    throw new Error(`Webhook HTTP ${resp.status}`);
+  }
+  const parsed = JSON.parse(text) as T;
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('Webhook 回傳格式錯誤');
+  }
+  return parsed;
 }
 
 const cloudBridge: CloudBridgeApi = {

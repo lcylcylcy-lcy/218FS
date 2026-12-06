@@ -34,15 +34,15 @@
   <canvas id="game"></canvas>
 
   <!-- 頂部狀態列 -->
-  <header id="topbar" class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between py-1.5 sm:py-2 pointer-events-none" style="padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right));">
+  <header id="topbar" class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between py-1.5 sm:py-2 pointer-events-none" style="padding-top: max(6px, env(safe-area-inset-top)); padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right));">
     <div class="flex items-center gap-1 sm:gap-1.5 pointer-events-auto shrink-0">
-      <div class="flex items-center gap-1 sm:gap-1.5 bg-[#0b1533]/85 backdrop-blur-sm border border-amber-400/50 rounded-full px-2 sm:px-2.5 py-0.5 sm:py-1 shadow">
+      <div class="flex items-center gap-1 sm:gap-1.5 bg-[#0b1533]/85 backdrop-blur-sm border border-amber-400/50 rounded-full px-1.5 sm:px-2.5 py-0.5 sm:py-1 shadow">
         <span class="inline-block w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-200 border border-yellow-100 shrink-0"></span>
-        <span id="ui-coins" class="font-bold text-amber-300 text-xs sm:text-sm tabular-nums">0</span>
+        <span id="ui-coins" class="font-bold text-amber-300 text-[11px] sm:text-sm tabular-nums">0</span>
       </div>
-      <div class="flex items-center gap-1 bg-[#0b1533]/85 backdrop-blur-sm border border-pink-400/50 rounded-full px-2 sm:px-2.5 py-0.5 sm:py-1 shadow" title="星願抽卡專用貨幣：奶鼠">
+      <div class="flex items-center gap-1 bg-[#0b1533]/85 backdrop-blur-sm border border-pink-400/50 rounded-full px-1.5 sm:px-2.5 py-0.5 sm:py-1 shadow" title="星願抽卡專用貨幣：奶鼠">
         <img src="https://i.postimg.cc/cCBGnNyt/image-removebg-preview.png" alt="奶鼠" crossorigin="anonymous" class="w-3.5 h-3.5 sm:w-4 sm:h-4 object-contain shrink-0" />
-        <span id="ui-milk-mice" class="font-bold text-pink-300 text-xs sm:text-sm tabular-nums">0</span>
+        <span id="ui-milk-mice" class="font-bold text-pink-300 text-[11px] sm:text-sm tabular-nums">0</span>
       </div>
       <div id="topbar-stage-badge" class="hidden sm:flex items-center gap-1 bg-[#0b1533]/75 backdrop-blur-sm border border-emerald-400/30 rounded-full px-2.5 py-1 text-[11px] text-emerald-200">
         <span>進度：</span>
@@ -338,7 +338,7 @@
 
   <!-- 🌱 新手角色二擇一彈窗 (布丁姊姊 vs 大鋼門) -->
   <section id="scr-starter-choice" class="screen-layer dim-backdrop hidden" style="z-index: 42;">
-    <div class="panel-box gold-border max-w-4xl w-full p-4 sm:p-6 space-y-3.5 max-h-[92vh] flex flex-col">
+    <div class="panel-box gold-border max-w-4xl w-full p-4 sm:p-6 space-y-3.5 max-h-[92dvh] flex flex-col">
       <div class="flex items-start justify-between gap-2 border-b border-white/10 pb-2.5">
         <div>
           <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/50 text-emerald-200 text-[10px] font-black mb-1">🌱 218 家族新手入學二擇一</span>
@@ -353,7 +353,7 @@
 
   <!-- 🔮 星願抽卡池畫面 (Gacha System - 雙UP同池 + 定軌值機制) -->
   <section id="scr-gacha" class="screen-layer dim-backdrop hidden">
-    <div class="panel-box gold-border max-w-3xl w-full p-4 sm:p-5 space-y-3.5 max-h-[90vh] flex flex-col relative overflow-hidden">
+    <div class="panel-box gold-border max-w-3xl w-full p-4 sm:p-5 space-y-3.5 max-h-[90dvh] flex flex-col relative overflow-hidden">
       <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5 flex-wrap sm:flex-nowrap">
         <div class="flex items-center gap-2 min-w-0">
           <img src="https://i.postimg.cc/cCBGnNyt/image-removebg-preview.png" alt="奶鼠" crossorigin="anonymous" class="w-8 h-8 sm:w-9 sm:h-9 object-contain bob-anim shrink-0" />
@@ -461,7 +461,7 @@
 
   <!-- 📜 抽卡獎池詳情彈窗 -->
   <section id="scr-gacha-details" class="screen-layer dim-backdrop hidden" style="z-index: 40;">
-    <div class="panel-box gold-border max-w-2xl w-full p-4 sm:p-5 space-y-3.5 max-h-[85vh] flex flex-col">
+    <div class="panel-box gold-border max-w-2xl w-full p-4 sm:p-5 space-y-3.5 max-h-[85dvh] flex flex-col">
       <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
         <h2 class="text-lg font-black text-amber-300">📜 星願獎池機率與 60 件街頭配飾</h2>
         <button id="btn-close-gacha-details" class="btn-arcade text-xs bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg font-bold">關閉</button>
@@ -544,7 +544,7 @@
     </div>
 
     <!-- 第三階段：十連/單抽最終總覽 -->
-    <div id="gacha-summary-view" class="hidden relative z-10 panel-box gold-border w-full p-4 sm:p-5 space-y-3 max-h-[88vh] flex flex-col">
+    <div id="gacha-summary-view" class="hidden relative z-10 panel-box gold-border w-full p-4 sm:p-5 space-y-3 max-h-[88dvh] flex flex-col">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <div class="flex items-center gap-3"><h3 class="text-base sm:text-lg font-black text-amber-300">✨ 星願召喚總覽</h3><span id="gacha-summary-count" class="rounded-full border border-amber-300/30 bg-amber-300/10 px-2.5 py-1 text-[10px] font-bold text-amber-100">本次結果</span></div>
         <button id="btn-close-gacha-summary" class="btn-arcade btn-gold px-4 py-1.5 rounded-xl text-xs">收下獎勵</button>
@@ -630,21 +630,21 @@
               <button type="button" id="btn-gear-unequip-all" class="btn-arcade px-2 py-1 rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 text-[10px] font-bold text-slate-300">卸下全部</button>
             </div>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <label class="flex items-center gap-1 text-[10px] font-bold text-slate-400">狀態
-              <select id="gear-filter-status" class="rounded-lg border border-white/15 bg-slate-900 px-2 py-1.5 text-xs text-white"><option value="all">全部狀態</option><option value="fusible">🧬 可合成突破</option><option value="hasdupes">📦 已有重複素材</option><option value="equipped">👕 穿戴中</option><option value="upgradable">⬆️ 可金幣強化</option><option value="fused">⭐ 已有突破星級</option><option value="maxstar">👑 已滿 ★5</option></select>
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 sm:gap-2">
+            <label class="flex items-center gap-1 text-[10px] font-bold text-slate-300 min-w-0"><span class="shrink-0">狀態</span>
+              <select id="gear-filter-status" class="min-w-0 flex-1 sm:flex-initial w-full sm:w-auto rounded-lg border border-white/15 bg-slate-900 px-2 py-1.5 text-xs text-white"><option value="all">全部狀態</option><option value="fusible">🧬 可合成突破</option><option value="hasdupes">📦 已有重複素材</option><option value="equipped">👕 穿戴中</option><option value="upgradable">⬆️ 可金幣強化</option><option value="fused">⭐ 已有突破星級</option><option value="maxstar">👑 已滿 ★5</option></select>
             </label>
-            <label class="flex items-center gap-1 text-[10px] font-bold text-slate-400">稀有度
-              <select id="gear-filter-rarity" class="rounded-lg border border-white/15 bg-slate-900 px-2 py-1.5 text-xs text-white"><option value="all">全部</option><option value="SSR">SSR</option><option value="SR">SR</option><option value="R">R</option></select>
+            <label class="flex items-center gap-1 text-[10px] font-bold text-slate-300 min-w-0"><span class="shrink-0">稀有度</span>
+              <select id="gear-filter-rarity" class="min-w-0 flex-1 sm:flex-initial w-full sm:w-auto rounded-lg border border-white/15 bg-slate-900 px-2 py-1.5 text-xs text-white"><option value="all">全部</option><option value="SSR">SSR</option><option value="SR">SR</option><option value="R">R</option></select>
             </label>
-            <label class="flex items-center gap-1 text-[10px] font-bold text-slate-400">部位
-              <select id="gear-filter-slot" class="rounded-lg border border-white/15 bg-slate-900 px-2 py-1.5 text-xs text-white"><option value="all">全部</option><option value="head">頭頂</option><option value="face">臉部</option><option value="back">背後</option></select>
+            <label class="flex items-center gap-1 text-[10px] font-bold text-slate-300 min-w-0"><span class="shrink-0">部位</span>
+              <select id="gear-filter-slot" class="min-w-0 flex-1 sm:flex-initial w-full sm:w-auto rounded-lg border border-white/15 bg-slate-900 px-2 py-1.5 text-xs text-white"><option value="all">全部</option><option value="head">頭頂</option><option value="face">臉部</option><option value="back">背後</option></select>
             </label>
-            <label class="flex items-center gap-1 text-[10px] font-bold text-slate-400">效果
-              <select id="gear-filter-effect" class="rounded-lg border border-white/15 bg-slate-900 px-2 py-1.5 text-xs text-white"><option value="all">全部效果</option><option value="hp">生命</option><option value="atk">傷害</option><option value="spd">移速</option><option value="pickup">拾取範圍</option></select>
+            <label class="flex items-center gap-1 text-[10px] font-bold text-slate-300 min-w-0"><span class="shrink-0">效果</span>
+              <select id="gear-filter-effect" class="min-w-0 flex-1 sm:flex-initial w-full sm:w-auto rounded-lg border border-white/15 bg-slate-900 px-2 py-1.5 text-xs text-white"><option value="all">全部效果</option><option value="hp">生命</option><option value="atk">傷害</option><option value="spd">移速</option><option value="pickup">拾取範圍</option></select>
             </label>
-            <label class="flex items-center gap-1 text-[10px] font-bold text-slate-400">排序
-              <select id="gear-sort-by" class="rounded-lg border border-white/15 bg-slate-900 px-2 py-1.5 text-xs text-white"><option value="smart">智慧排序（推薦・穿戴・可合成）</option><option value="power-desc">綜合戰力 高→低</option><option value="rarity-desc">稀有度 高→低</option><option value="star-desc">突破星級 高→低</option><option value="level-desc">強化等級 高→低</option><option value="dupe-desc">重複素材 多→少</option></select>
+            <label class="col-span-2 sm:col-span-1 flex items-center gap-1 text-[10px] font-bold text-slate-300 min-w-0"><span class="shrink-0">排序</span>
+              <select id="gear-sort-by" class="min-w-0 flex-1 sm:flex-initial w-full sm:w-auto rounded-lg border border-white/15 bg-slate-900 px-2 py-1.5 text-xs text-white"><option value="smart">智慧排序（推薦・穿戴・可合成）</option><option value="power-desc">綜合戰力 高→低</option><option value="rarity-desc">稀有度 高→低</option><option value="star-desc">突破星級 高→低</option><option value="level-desc">強化等級 高→低</option><option value="dupe-desc">重複素材 多→少</option></select>
             </label>
           </div>
         </div>
@@ -811,7 +811,7 @@
 
   <!-- 圖鑑畫面 -->
   <section id="scr-dex" class="screen-layer dim-backdrop hidden">
-    <div class="book-shell panel-box gold-border max-w-6xl w-full p-4 sm:p-6 space-y-4 max-h-[90vh] flex flex-col">
+    <div class="book-shell panel-box gold-border max-w-6xl w-full p-3.5 sm:p-6 space-y-3 sm:space-y-4 max-h-[90dvh] flex flex-col">
       <div class="flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap border-b border-amber-200/15 pb-2.5 sm:pb-3">
         <div class="min-w-0"><div class="text-[10px] font-black tracking-[.22em] sm:tracking-[.28em] text-amber-200/60">218 HOMEROOM ARCHIVE</div><h2 class="text-lg sm:text-2xl font-black text-amber-200">📖 218 收藏圖鑑</h2></div>
         <div class="flex items-center gap-2 shrink-0"><span id="dex-overall-progress" class="rounded-full border border-cyan-300/25 bg-cyan-300/10 px-2.5 py-1 text-[11px] sm:text-xs font-black text-cyan-200">0 / 57 已收錄</span><button data-close="scr-dex" class="btn-arcade rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold">闔上</button></div>
@@ -850,19 +850,19 @@
 
   <!-- 圖鑑詳細介紹與實戰預覽視窗 -->
   <section id="dex-detail-modal" class="screen-layer dim-backdrop hidden" style="z-index: 45;" role="dialog" aria-modal="true" aria-labelledby="dex-detail-title">
-    <div class="dex-detail-shell panel-box gold-border max-w-6xl w-full p-3.5 sm:p-5 flex flex-col gap-3 max-h-[93dvh] overflow-hidden">
-      <div class="flex items-center justify-between gap-2.5 border-b border-amber-200/15 pb-2.5 shrink-0">
-        <div class="min-w-0 flex items-center gap-2.5 flex-wrap">
+    <div class="dex-detail-shell panel-box gold-border max-w-6xl w-full p-2.5 sm:p-5 flex flex-col gap-2 sm:gap-3 max-h-[93dvh] overflow-hidden">
+      <div class="flex items-center justify-between gap-2 border-b border-amber-200/15 pb-2 sm:pb-2.5 shrink-0">
+        <div class="min-w-0 flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
           <span id="dex-detail-kicker" class="rounded-full border border-amber-300/40 bg-amber-400/15 px-2.5 py-0.5 text-[10px] font-black tracking-wider text-amber-200">ARCHIVE ENTRY</span>
-          <h2 id="dex-detail-title" class="text-lg sm:text-2xl font-black text-white truncate">詳細檔案</h2>
+          <h2 id="dex-detail-title" class="text-base sm:text-2xl font-black text-white truncate">詳細檔案</h2>
           <span id="dex-detail-status" class="rounded-full border border-emerald-300/35 bg-emerald-400/15 px-2.5 py-0.5 text-[10px] font-black text-emerald-200">✓ 已解鎖</span>
         </div>
-        <button id="dex-detail-close" type="button" class="btn-arcade shrink-0 min-h-[40px] rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 px-3.5 py-1.5 text-xs font-black text-white">✕ 關閉</button>
+        <button id="dex-detail-close" type="button" class="btn-arcade shrink-0 min-h-[40px] rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 px-3 sm:px-3.5 py-1.5 text-xs font-black text-white">✕ 關閉</button>
       </div>
 
-      <div class="dex-detail-body flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 overflow-y-auto lg:overflow-hidden custom-scroll">
+      <div class="dex-detail-body flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3.5 overflow-y-auto lg:overflow-hidden custom-scroll">
         <!-- 左側：大圖展示、定位與介紹 -->
-        <div class="lg:col-span-5 min-h-0 lg:overflow-y-auto custom-scroll pr-0 lg:pr-1.5 space-y-3">
+        <div class="dex-detail-left lg:col-span-5 min-h-0 lg:overflow-y-auto custom-scroll pr-0 lg:pr-1.5 space-y-2.5 sm:space-y-3">
           <div class="dex-detail-portrait-card">
             <button id="dex-detail-art-btn" type="button" class="dex-detail-art-stage group" title="點擊切換特寫放大檢視">
               <div id="dex-detail-art-wrap" class="dex-detail-art-inner"></div>
@@ -880,20 +880,20 @@
         </div>
 
         <!-- 右側：實戰引擎即時沙盒演示 -->
-        <div class="lg:col-span-7 min-h-0 flex flex-col gap-2.5 rounded-2xl border border-cyan-300/25 bg-slate-950/85 p-3 shadow-inner">
+        <div class="dex-detail-right lg:col-span-7 min-h-0 flex flex-col gap-2 sm:gap-2.5 rounded-2xl border border-cyan-300/25 bg-slate-950/85 p-2.5 sm:p-3 shadow-inner">
           <div class="flex items-center justify-between gap-2 flex-wrap shrink-0">
             <div class="min-w-0">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs sm:text-sm font-black text-cyan-200">⚔️ 實戰即時預覽沙盒</span>
                 <span id="dex-preview-mode-badge" class="rounded-full border border-fuchsia-300/35 bg-fuchsia-500/15 px-2 py-0.5 text-[10px] font-black text-fuchsia-200">REAL ENGINE</span>
               </div>
-              <p id="dex-preview-hint" class="text-[10px] sm:text-[11px] text-slate-400 truncate">直接使用正式戰鬥引擎即時演算，可點擊或拖曳移動測試走位</p>
+              <p id="dex-preview-hint" class="text-[10px] sm:text-[11px] text-slate-300 leading-snug">角色與怪物靶子均固定站位，點擊下方按鈕即可直接示範實戰技能與特效</p>
             </div>
             <div id="dex-preview-live-stats" class="text-[10px] sm:text-[11px] font-black text-amber-200 tabular-nums shrink-0">HP -- / --</div>
           </div>
 
           <div class="dex-preview-canvas-wrap relative w-full overflow-hidden rounded-xl border border-white/15 bg-slate-950">
-            <canvas id="dex-preview-canvas" class="block w-full h-full touch-none cursor-crosshair"></canvas>
+            <canvas id="dex-preview-canvas" class="block w-full h-full touch-none cursor-default"></canvas>
             <div id="dex-preview-status-toast" class="pointer-events-none hidden absolute left-3 bottom-2.5 rounded-full border border-cyan-300/45 bg-slate-950/90 px-3 py-1 text-[11px] font-black text-cyan-200 shadow-lg"></div>
           </div>
 
@@ -1018,7 +1018,7 @@
 
   <!-- ♾️ 無盡模式排位賽入口畫面 -->
   <section id="scr-endless" class="screen-layer dim-backdrop hidden">
-    <div class="panel-box gold-border max-w-3xl w-full p-4 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto custom-scroll">
+    <div class="panel-box gold-border max-w-3xl w-full p-4 sm:p-6 space-y-4 max-h-[90dvh] overflow-y-auto custom-scroll">
       <div class="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
         <div>
           <h2 class="text-lg sm:text-xl font-black text-amber-200">♾️ 無盡模式排位賽</h2>
@@ -1214,7 +1214,7 @@
 
   <!-- 🏷️ 暱稱存檔空間與密碼管理彈窗（單一暱稱綁定單一儲存空間・支援改名、自訂密碼與切換） -->
   <section id="scr-profile" class="screen-layer dim-backdrop hidden" style="z-index: 44;">
-    <div class="panel-box gold-border max-w-lg w-full p-4 sm:p-5 space-y-3 max-h-[90vh] flex flex-col">
+    <div class="panel-box gold-border max-w-lg w-full p-4 sm:p-5 space-y-3 max-h-[90dvh] flex flex-col">
       <div class="flex items-center justify-between border-b border-white/10 pb-2.5 shrink-0">
         <div>
           <h2 class="text-lg sm:text-xl font-black text-cyan-200">🏷️ 帳號存檔與密碼管理</h2>
@@ -1513,7 +1513,7 @@
 
   <!-- ⊞ 展開角色選單彈窗（支援篩選與📌置頂收藏） -->
   <section id="scr-hero-picker" class="screen-layer dim-backdrop hidden" style="z-index: 43;">
-    <div class="panel-box gold-border max-w-lg w-full p-4 sm:p-5 space-y-3 max-h-[86vh] flex flex-col">
+    <div class="panel-box gold-border max-w-lg w-full p-4 sm:p-5 space-y-3 max-h-[86dvh] flex flex-col">
       <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
         <div>
           <h2 class="text-base sm:text-lg font-black text-amber-300">⊞ 展開選擇出戰角色</h2>

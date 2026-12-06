@@ -6028,7 +6028,7 @@
         if (enemy.isTransformer && !enemy.isBoss) enemy.dashTimer = 0;
       }
 
-      if (opts.knockback && opts.fromX !== undefined) {
+      if (!gameState.dexPreviewMode && opts.knockback && opts.fromX !== undefined) {
         const dx = enemy.x - opts.fromX;
         const dy = enemy.y - opts.fromY;
         const d = Math.hypot(dx, dy) || 1;
@@ -6634,7 +6634,7 @@
           for (const e of gameState.enemies) {
             if (e.hp > 0 && Math.hypot(e.x - p.x, e.y - p.y) <= r + e.radius) {
               const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
-              if (!e.isBoss) { e.x += (dx / d) * 38; e.y += (dy / d) * 38; }
+              if (!e.isBoss && !gameState.dexPreviewMode) { e.x += (dx / d) * 38; e.y += (dy / d) * 38; }
               damageEnemy(e, (65 + s * 28) * p.dmgMult, { color: '#fde047', crit: true, fromGearProc: true });
             }
           }
@@ -11639,21 +11639,23 @@
         }
       }
 
-      // 玩家移動
+      // 玩家移動（圖鑑沙盒預覽規定角色固定站位不可移動）
       let mx = 0;
       let my = 0;
-      if (input.keys['KeyW'] || input.keys.w || input.keys['ArrowUp']) my -= 1;
-      if (input.keys['KeyS'] || input.keys.s || input.keys['ArrowDown']) my += 1;
-      if (input.keys['KeyA'] || input.keys.a || input.keys['ArrowLeft']) mx -= 1;
-      if (input.keys['KeyD'] || input.keys.d || input.keys['ArrowRight']) mx += 1;
+      if (!gameState.dexPreviewMode) {
+        if (input.keys['KeyW'] || input.keys.w || input.keys['ArrowUp']) my -= 1;
+        if (input.keys['KeyS'] || input.keys.s || input.keys['ArrowDown']) my += 1;
+        if (input.keys['KeyA'] || input.keys.a || input.keys['ArrowLeft']) mx -= 1;
+        if (input.keys['KeyD'] || input.keys.d || input.keys['ArrowRight']) mx += 1;
 
-      if (mx !== 0 || my !== 0) {
-        const len = Math.hypot(mx, my);
-        mx /= len;
-        my /= len;
-      } else if (input.joyActive) {
-        mx = input.joyDx;
-        my = input.joyDy;
+        if (mx !== 0 || my !== 0) {
+          const len = Math.hypot(mx, my);
+          mx /= len;
+          my /= len;
+        } else if (input.joyActive) {
+          mx = input.joyDx;
+          my = input.joyDy;
+        }
       }
 
       let speedBonusMult = 1;
@@ -11688,7 +11690,12 @@
         speedBonusMult *= (1.1 + 0.04 * p.gearEffects.drama_mask_duo);
       }
 
-      if (mx !== 0 || my !== 0) {
+      if (gameState.dexPreviewMode) {
+        p.x = 0;
+        p.y = 0;
+        p.walkCycle = 0;
+        p.gearSprintSec = 0;
+      } else if (mx !== 0 || my !== 0) {
         if (p.gearEffects?.indoor_slippers) {
           const s = p.gearEffects.indoor_slippers;
           p.gearSprintSec = Math.min(2.0, (p.gearSprintSec || 0) + dt);
@@ -14259,6 +14266,8 @@
       // 更新敵人 AI（普通殭屍 / 菁英 / 法師殭屍 / 美人強 / 變形金剛 / 外國朋友 Marry / 專屬關底 Boss）
       for (let i = 0; i < gameState.enemies.length; i++) {
         const e = gameState.enemies[i];
+        const dexLockX = gameState.dexPreviewMode ? (e.dexAnchorX ?? (e.dexAnchorX = e.x)) : 0;
+        const dexLockY = gameState.dexPreviewMode ? (e.dexAnchorY ?? (e.dexAnchorY = e.y)) : 0;
         if(e.trainingDummy){if(e.hitFlash>0)e.hitFlash=Math.max(0,e.hitFlash-dt);if(e.hitSquash>0)e.hitSquash=Math.max(0,e.hitSquash-dt*6.5);continue;}
         if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
         if (e.hitSquash > 0) e.hitSquash = Math.max(0, e.hitSquash - dt * 6.5);
@@ -14339,7 +14348,9 @@
           if (!chase) { chase = p; chaseDist = Math.hypot(p.x - e.x, p.y - e.y); }
           const chaseX = chase.x - e.x, chaseY = chase.y - e.y, chaseLen = Math.hypot(chaseX, chaseY) || 1;
           const franticSpeed = e.speed * (e.isBoss ? 1.25 : 2.35);
-          e.x += chaseX / chaseLen * franticSpeed * dt; e.y += chaseY / chaseLen * franticSpeed * dt;
+          if (!gameState.dexPreviewMode) {
+            e.x += chaseX / chaseLen * franticSpeed * dt; e.y += chaseY / chaseLen * franticSpeed * dt;
+          }
           if (e.bearCharmFuse <= 0 || chaseDist <= e.radius + (chase.radius || 20) + 10) detonateBearCharmEnemy(e);
           continue;
         }
@@ -14376,7 +14387,7 @@
         const dy = chaseTarget.y - e.y;
         const dist = Math.hypot(dx, dy) || 1;
 
-        if (!e.isElite && !e.isBoss && dist > maxActiveDist) {
+        if (!gameState.dexPreviewMode && !e.isElite && !e.isBoss && dist > maxActiveDist) {
           const reAng = Math.random() * Math.PI * 2;
           const reDist = (Math.hypot(width, height) / zoom) * 0.54 + 40;
           e.x = p.x + Math.cos(reAng) * reDist;
@@ -14663,24 +14674,30 @@
           e.y += moveDirY * effectiveSpeed * dt;
         }
 
-        // 鄰近網格內敵人彈性推擠
-        SpatialGrid.query(e.x, e.y, e.radius * 2.2, (other) => {
-          if (other === e || other.isBoss) return;
-          const sdx = e.x - other.x;
-          const sdy = e.y - other.y;
-          const minDist = e.radius + other.radius;
-          const sdistSq = sdx * sdx + sdy * sdy;
-          if (sdistSq > 0.001 && sdistSq < minDist * minDist) {
-            const sdist = Math.sqrt(sdistSq);
-            const push = ((minDist - sdist) * 0.22) / sdist;
-            if (!e.isBoss) {
-              e.x += sdx * push;
-              e.y += sdy * push;
+        if (gameState.dexPreviewMode) {
+          // 圖鑑沙盒靶子嚴格鎖定站位：只保留原地的攻擊／彈幕／動畫狀態，不位移
+          e.x = dexLockX;
+          e.y = dexLockY;
+        } else {
+          // 鄰近網格內敵人彈性推擠
+          SpatialGrid.query(e.x, e.y, e.radius * 2.2, (other) => {
+            if (other === e || other.isBoss) return;
+            const sdx = e.x - other.x;
+            const sdy = e.y - other.y;
+            const minDist = e.radius + other.radius;
+            const sdistSq = sdx * sdx + sdy * sdy;
+            if (sdistSq > 0.001 && sdistSq < minDist * minDist) {
+              const sdist = Math.sqrt(sdistSq);
+              const push = ((minDist - sdist) * 0.22) / sdist;
+              if (!e.isBoss) {
+                e.x += sdx * push;
+                e.y += sdy * push;
+              }
+              other.x -= sdx * push;
+              other.y -= sdy * push;
             }
-            other.x -= sdx * push;
-            other.y -= sdy * push;
-          }
-        });
+          });
+        }
 
         const playerDist = Math.hypot(p.x-e.x,p.y-e.y);
         const effEnemyRadius = e.radius * (e.shrinkTimer > 0 ? 0.52 : 1);
@@ -14729,12 +14746,14 @@
             clearEnemyOrbsInCircle(p.x, p.y, 280);
             gameState.shockwaves.push({ x: p.x, y: p.y, radius: 14, maxRadius: 270, life: 0.48, maxLife: 0.48, customStroke: '#fb7185', customFill: 'rgba(251,113,133,0.22)' });
             spawnParticles(p.x, p.y, '#fb7185', 22, 240);
-            for (const nearE of gameState.enemies) {
-              if (nearE.hp <= 0 || nearE.isBoss) continue;
-              const ndx = nearE.x - p.x, ndy = nearE.y - p.y, nd = Math.hypot(ndx, ndy);
-              if (nd > 0 && nd < 240) {
-                nearE.x += (ndx / nd) * 115;
-                nearE.y += (ndy / nd) * 115;
+            if (!gameState.dexPreviewMode) {
+              for (const nearE of gameState.enemies) {
+                if (nearE.hp <= 0 || nearE.isBoss) continue;
+                const ndx = nearE.x - p.x, ndy = nearE.y - p.y, nd = Math.hypot(ndx, ndy);
+                if (nd > 0 && nd < 240) {
+                  nearE.x += (ndx / nd) * 115;
+                  nearE.y += (ndy / nd) * 115;
+                }
               }
             }
             SoundFX.medkitHeal();
@@ -26912,7 +26931,7 @@
 
     // 第四～八章專屬環境互動機關（聚光燈、氣球禮箱、超頻墊、雷射、破印水晶、禁律碑、深海汐流×珍珠淨域、星鏡相位×共鳴碑）
     function updateStageMechanics(dt) {
-      if (gameState.stageIndex < 15 || gameState.trainingMode) return;
+      if (gameState.stageIndex < 15 || gameState.trainingMode || gameState.dexPreviewMode) return;
       const p = gameState.player;
       const st = gameState.stage;
       if (!p || !st) return;
@@ -39361,10 +39380,10 @@
       p.availablePassives.forEach(pid => {
         if (pLv > 0) p.passiveLevels[pid] = pLv;
       });
-      p.skills.forEach((sk, idx) => {
+      p.skills.forEach(sk => {
         sk.level = lv;
         sk.awakened = isEvo;
-        sk.timer = sb.autoCast ? (0.08 + idx * 0.26) : 99;
+        sk.timer = 99;
         sk.lockedTimer = 0;
       });
       // 清空殘留技能狀態以便立即展現切換後的等級／覺醒形態
@@ -39477,18 +39496,15 @@
         height = cssH;
         inDexPreviewRender = true;
 
-        const ritualHidden = document.getElementById('gacha-ritual-overlay')?.classList.contains('hidden');
-        const lightboxHidden = document.getElementById('dex-lightbox-overlay')?.classList.contains('hidden');
-        const allowKeyboard = Boolean(ritualHidden && lightboxHidden);
-        input.keys = allowKeyboard ? { ...savedInput.keys } : {};
-        input.joyActive = dexSandbox.input.joyActive;
+        input.keys = {};
+        input.joyActive = false;
         input.joyTouchId = null;
-        input.joyStartX = dexSandbox.input.joyStartX;
-        input.joyStartY = dexSandbox.input.joyStartY;
-        input.joyCurrX = dexSandbox.input.joyCurrX;
-        input.joyCurrY = dexSandbox.input.joyCurrY;
-        input.joyDx = dexSandbox.input.joyDx;
-        input.joyDy = dexSandbox.input.joyDy;
+        input.joyStartX = 0;
+        input.joyStartY = 0;
+        input.joyCurrX = 0;
+        input.joyCurrY = 0;
+        input.joyDx = 0;
+        input.joyDy = 0;
 
         const res = fn(previewCanvas, previewCtx, cssW, cssH);
 
@@ -39520,21 +39536,25 @@
       const p = gameState.player;
       if (!p) return null;
       const ang = typeof opts.ang === 'number' ? opts.ang : Math.random() * Math.PI * 2;
-      const dist = typeof opts.dist === 'number' ? opts.dist : (165 + Math.random() * 85);
+      const dist = typeof opts.dist === 'number' ? opts.dist : (145 + Math.random() * 55);
+      const x = p.x + Math.cos(ang) * dist;
+      const y = p.y + Math.sin(ang) * dist;
       const mob = spawnZombie(kind, {
-        x: p.x + Math.cos(ang) * dist,
-        y: p.y + Math.sin(ang) * dist,
+        x,
+        y,
         silentBoss: true
       });
       if (!mob) return null;
+      mob.dexAnchorX = mob.x;
+      mob.dexAnchorY = mob.y;
       if (opts.dummy) {
         mob.isPracticeTarget = true;
         mob.hp = 99999;
         mob.maxHp = 99999;
-        mob.speed = 18;
+        mob.speed = 0;
         mob.damage = 1;
       } else if (opts.previewWeak) {
-        mob.hp = Math.max(120, Math.min(280, Math.round(mob.maxHp * 0.9)));
+        mob.hp = Math.max(140, Math.min(320, Math.round(mob.maxHp * 0.95)));
         mob.maxHp = mob.hp;
       }
       return mob;
@@ -39542,9 +39562,7 @@
 
     function initDexSandboxSession(entry, preserveSettings = false) {
       const prevTier = preserveSettings && dexSandbox ? dexSandbox.skillTier : 1;
-      const prevAutoCast = preserveSettings && dexSandbox ? dexSandbox.autoCast : true;
-      const prevTargetMode = preserveSettings && dexSandbox ? dexSandbox.targetMode : 'swarm';
-      const prevAutoMove = preserveSettings && dexSandbox ? dexSandbox.autoMove : false;
+      const prevTargetMode = preserveSettings && dexSandbox ? dexSandbox.targetMode : 'dummy';
       const prevCounter = preserveSettings && dexSandbox ? dexSandbox.enemyCounter : false;
       const prevGearStar = preserveSettings && dexSandbox ? dexSandbox.gearStar : Math.max(1, saveData.gearFusion?.[entry.id] || 1);
       const prevGearHeroSkills = preserveSettings && dexSandbox ? dexSandbox.includeHeroSkills : false;
@@ -39560,11 +39578,8 @@
         modeKind: entry.kind,
         state,
         input: { joyActive: false, joyStartX: 0, joyStartY: 0, joyCurrX: 0, joyCurrY: 0, joyDx: 0, joyDy: 0 },
-        pointerDown: false,
         skillTier: prevTier,
-        autoCast: prevAutoCast,
         targetMode: prevTargetMode,
-        autoMove: prevAutoMove,
         enemyCounter: prevCounter,
         gearStar: prevGearStar,
         includeHeroSkills: prevGearHeroSkills,
@@ -39582,16 +39597,20 @@
           const count = sb.targetMode === 'dummy' ? 4 : 6;
           for (let i = 0; i < count; i++) {
             const ang = (Math.PI * 2 * i) / count + 0.25;
-            spawnDexPracticeMob(sb, 'normal', { ang, dist: 195 + (i % 2) * 40, dummy: sb.targetMode === 'dummy', previewWeak: sb.targetMode !== 'dummy' });
+            spawnDexPracticeMob(sb, 'normal', { ang, dist: 145 + (i % 2) * 34, dummy: sb.targetMode === 'dummy', previewWeak: sb.targetMode !== 'dummy' });
           }
         } else if (entry.kind === 'enemy' || entry.kind === 'boss') {
           const p = createDexSandboxPlayer(unlockedHero);
           p.skills.forEach(sk => { sk.timer = 99; });
           gameState.player = p;
           if (entry.kind === 'boss') {
-            spawnZombie('boss', { x: 190, y: -20, silentBoss: true });
+            const bossMob = spawnZombie('boss', { x: 185, y: -18, silentBoss: true });
+            if (bossMob) {
+              bossMob.dexAnchorX = bossMob.x;
+              bossMob.dexAnchorY = bossMob.y;
+            }
           } else {
-            spawnDexPracticeMob(sb, entry.enemyKind || 'normal', { ang: -0.15, dist: 190 });
+            spawnDexPracticeMob(sb, entry.enemyKind || 'normal', { ang: -0.15, dist: 175 });
           }
         } else if (entry.kind === 'gear') {
           const gear = ABSURD_GEARS.find(g => g.id === entry.id) || ABSURD_GEARS[0];
@@ -39602,7 +39621,7 @@
           gameState.player = p;
           for (let i = 0; i < 6; i++) {
             const ang = (Math.PI * 2 * i) / 6 + 0.2;
-            spawnDexPracticeMob(sb, 'normal', { ang, dist: 175 + (i % 2) * 45, previewWeak: true });
+            spawnDexPracticeMob(sb, 'normal', { ang, dist: 145 + (i % 2) * 35, previewWeak: true });
           }
         }
       });
@@ -39615,49 +39634,31 @@
         const p = gameState.player;
         if (!p) return;
 
-        // 玩家沒按鍵盤或拖曳時，依模式套用自動演示走位
-        const hasManualMove = Boolean(
-          sb.pointerDown ||
-          input.keys['KeyW'] || input.keys.w || input.keys['ArrowUp'] ||
-          input.keys['KeyS'] || input.keys.s || input.keys['ArrowDown'] ||
-          input.keys['KeyA'] || input.keys.a || input.keys['ArrowLeft'] ||
-          input.keys['KeyD'] || input.keys.d || input.keys['ArrowRight']
-        );
-        if (!hasManualMove && sb.autoMove) {
-          const t = gameState.elapsed * 1.45;
-          input.joyActive = true;
-          input.joyDx = Math.cos(t) * 0.92;
-          input.joyDy = Math.sin(t * 1.35) * 0.85;
-        } else if (!sb.pointerDown) {
-          input.joyActive = false;
-          input.joyDx = 0;
-          input.joyDy = 0;
-        }
+        // 角色與靶子嚴格固定站位
+        input.keys = {};
+        input.joyActive = false;
+        input.joyDx = 0;
+        input.joyDy = 0;
+        p.x = 0;
+        p.y = 0;
+        p.walkCycle = 0;
 
         if (sb.modeKind === 'hero') {
-          if (!sb.autoCast) {
-            p.skills.forEach(sk => {
-              if (sb.pendingHeroSkills.has(sk.id)) {
-                sk.timer = Math.min(sk.timer, 0.001);
-                sb.pendingHeroSkills.delete(sk.id);
-              } else {
-                sk.timer = Math.max(sk.timer, 99);
-              }
-            });
-          } else {
-            p.skills.forEach(sk => {
-              if (sb.pendingHeroSkills.has(sk.id)) {
-                sk.timer = 0.001;
-                sb.pendingHeroSkills.delete(sk.id);
-              }
-            });
-          }
+          // 圖鑑僅支援點擊招式按鈕單發施放，不自動連招
+          p.skills.forEach(sk => {
+            if (sb.pendingHeroSkills.has(sk.id)) {
+              sk.timer = 0.001;
+              sb.pendingHeroSkills.delete(sk.id);
+            } else {
+              sk.timer = 99;
+            }
+          });
           const wantCount = sb.targetMode === 'dummy' ? 4 : 6;
           if (gameState.enemies.length < wantCount) {
             for (let i = gameState.enemies.length; i < wantCount; i++) {
               spawnDexPracticeMob(sb, 'normal', {
-                ang: Math.random() * Math.PI * 2,
-                dist: 175 + Math.random() * 90,
+                ang: (Math.PI * 2 * i) / wantCount + 0.25,
+                dist: 145 + (i % 2) * 34,
                 dummy: sb.targetMode === 'dummy',
                 previewWeak: sb.targetMode !== 'dummy'
               });
@@ -39670,43 +39671,63 @@
           }
         } else if (sb.modeKind === 'enemy' || sb.modeKind === 'boss') {
           if (!sb.enemyCounter) {
-            p.skills.forEach(sk => { sk.timer = Math.max(sk.timer, 99); });
+            p.skills.forEach(sk => { sk.timer = 99; });
           } else {
             p.skills.forEach((sk, idx) => {
-              if (idx > 0) sk.timer = Math.max(sk.timer, 99);
+              if (idx > 0) sk.timer = 99;
               else if (sk.timer > 50) sk.timer = 0.25;
             });
           }
           if (gameState.enemies.length === 0) {
             sb.respawnCooldown -= dt;
             if (sb.respawnCooldown <= 0) {
-              sb.respawnCooldown = 0.6;
+              sb.respawnCooldown = 0.5;
               if (sb.entry.kind === 'boss') {
-                spawnZombie('boss', { x: p.x + 190, y: p.y - 20, silentBoss: true });
+                const bossMob = spawnZombie('boss', { x: 185, y: -18, silentBoss: true });
+                if (bossMob) {
+                  bossMob.dexAnchorX = bossMob.x;
+                  bossMob.dexAnchorY = bossMob.y;
+                }
               } else {
-                spawnDexPracticeMob(sb, sb.entry.enemyKind || 'normal', { ang: -0.15, dist: 190 });
+                spawnDexPracticeMob(sb, sb.entry.enemyKind || 'normal', { ang: -0.15, dist: 175 });
               }
             }
           } else {
-            sb.respawnCooldown = 0.7;
+            sb.respawnCooldown = 0.6;
           }
         } else if (sb.modeKind === 'gear') {
           if (!sb.includeHeroSkills) {
-            p.skills.forEach(sk => { sk.timer = Math.max(sk.timer, 99); });
+            p.skills.forEach(sk => { sk.timer = 99; });
           } else {
             p.skills.forEach((sk, idx) => {
-              if (idx > 0) sk.timer = Math.max(sk.timer, 99);
+              if (idx > 0) sk.timer = 99;
               else if (sk.timer > 50) sk.timer = 0.25;
             });
           }
           if (gameState.enemies.length < 5) {
             for (let i = gameState.enemies.length; i < 6; i++) {
-              spawnDexPracticeMob(sb, 'normal', { ang: Math.random() * Math.PI * 2, dist: 165 + Math.random() * 85, previewWeak: true });
+              spawnDexPracticeMob(sb, 'normal', {
+                ang: (Math.PI * 2 * i) / 6 + 0.2,
+                dist: 145 + (i % 2) * 35,
+                previewWeak: true
+              });
             }
           }
         }
 
         updateGame(dt);
+        // 二次鎖定座標，確保角色與怪物靶子完全固定不動
+        p.x = 0;
+        p.y = 0;
+        p.walkCycle = 0;
+        gameState.camera.x = 0;
+        gameState.camera.y = 0;
+        for (const e of gameState.enemies) {
+          if (typeof e.dexAnchorX === 'number' && typeof e.dexAnchorY === 'number') {
+            e.x = e.dexAnchorX;
+            e.y = e.dexAnchorY;
+          }
+        }
         renderGame();
 
         const liveEl = document.getElementById('dex-preview-live-stats');
@@ -39757,13 +39778,15 @@
         const p = gameState.player;
         if (!p) return;
         if (gameState.enemies.length === 0) {
-          spawnDexPracticeMob(dexSandbox, 'normal', { ang: 0, dist: 155, dummy: dexSandbox.targetMode === 'dummy', previewWeak: true });
+          spawnDexPracticeMob(dexSandbox, 'normal', { ang: 0, dist: 145, dummy: dexSandbox.targetMode === 'dummy', previewWeak: true });
         }
-        // 確保近距離技能不因沒怪在近身圈內而延遲
-        const nearExist = gameState.enemies.some(e => Math.hypot(e.x - p.x, e.y - p.y) <= 185);
+        // 確保近距離技能有固定在場內的靶子可供鎖定命中
+        const nearExist = gameState.enemies.some(e => Math.hypot(e.x - p.x, e.y - p.y) <= 175);
         if (!nearExist && gameState.enemies[0]) {
-          gameState.enemies[0].x = p.x + 145;
+          gameState.enemies[0].x = p.x + 140;
           gameState.enemies[0].y = p.y - 10;
+          gameState.enemies[0].dexAnchorX = gameState.enemies[0].x;
+          gameState.enemies[0].dexAnchorY = gameState.enemies[0].y;
         }
         const sk = p.skills.find(s => s.id === skillId);
         if (sk) {
@@ -39775,29 +39798,6 @@
       if (def) showDexSandboxToast(`${def.icon} 施放「${dexSandbox.skillTier === 'evo' ? def.evoName : def.name}」`);
     }
 
-    function triggerSandboxAllHeroSkills() {
-      if (!dexSandbox || dexSandbox.modeKind !== 'hero') return;
-      runWithDexSandbox(() => {
-        const p = gameState.player;
-        if (!p) return;
-        if (gameState.enemies.length < 4) {
-          for (let i = gameState.enemies.length; i < 4; i++) {
-            spawnDexPracticeMob(dexSandbox, 'normal', { ang: (Math.PI * 2 * i) / 4, dist: 165, dummy: dexSandbox.targetMode === 'dummy', previewWeak: true });
-          }
-        }
-        const nearExist = gameState.enemies.some(e => Math.hypot(e.x - p.x, e.y - p.y) <= 175);
-        if (!nearExist && gameState.enemies[0]) {
-          gameState.enemies[0].x = p.x + 140;
-          gameState.enemies[0].y = p.y;
-        }
-        p.skills.forEach(sk => {
-          sk.timer = 0.001;
-          dexSandbox.pendingHeroSkills.add(sk.id);
-        });
-      });
-      showDexSandboxToast('⚡ 四大招式同步齊發！');
-    }
-
     function forceSandboxEnemyAction() {
       if (!dexSandbox) return;
       runWithDexSandbox(() => {
@@ -39805,20 +39805,21 @@
         if (!p) return;
         if (gameState.enemies.length === 0) {
           if (dexSandbox.entry.kind === 'boss') {
-            spawnZombie('boss', { x: p.x + 190, y: p.y - 20, silentBoss: true });
+            const bossMob = spawnZombie('boss', { x: 185, y: -18, silentBoss: true });
+            if (bossMob) {
+              bossMob.dexAnchorX = bossMob.x;
+              bossMob.dexAnchorY = bossMob.y;
+            }
           } else {
-            spawnDexPracticeMob(dexSandbox, dexSandbox.entry.enemyKind || 'normal', { ang: -0.1, dist: 185 });
+            spawnDexPracticeMob(dexSandbox, dexSandbox.entry.enemyKind || 'normal', { ang: -0.1, dist: 175 });
           }
         }
-        let triggeredLabel = '突襲進攻';
+        let triggeredLabel = '原地攻擊演示';
         for (const e of gameState.enemies) {
           const dx = p.x - e.x;
           const dy = p.y - e.y;
           const d = Math.hypot(dx, dy) || 1;
-          if (d > 330) {
-            e.x = p.x + (dx / d) * -230;
-            e.y = p.y + (dy / d) * -230;
-          }
+          const ang = Math.atan2(dy, dx);
           if (e.isBoss) {
             e.bossCastTimer = 0.01;
             if (e.dashCooldown !== undefined) e.dashCooldown = 0.01;
@@ -39829,25 +39830,68 @@
             triggeredLabel = '遠程法球施放';
           } else if (e.isHopper) {
             e.hopPhase = 0.67;
-            triggeredLabel = '彈簧高跳猛撲';
+            gameState.shockwaves.push({ x: e.x, y: e.y, radius: 10, maxRadius: 72, life: 0.3, maxLife: 0.3, customStroke: '#fde047', customFill: 'rgba(253,224,71,0.2)' });
+            triggeredLabel = '原地蓄力猛撲震波';
           } else if (e.isBlinker) {
             e.blinkTimer = 0.01;
-            if (d < 120) {
-              e.x = p.x + 195;
-              e.y = p.y - 20;
-            }
-            triggeredLabel = '相位瞬移閃現';
+            triggeredLabel = '相位閃現脈衝';
           } else if (e.isTransformer) {
             e.dashCooldown = 0.01;
             if (e.wardenSealTimer !== undefined) e.wardenSealTimer = 0.01;
-            triggeredLabel = (e.kind === 'archonWarden' || e.kind === 'leviathanKraken' || e.kind === 'celestialSentinel') ? '精英特攻三連發' : '鎖定直線衝鋒';
+            else {
+              for (let k = -1; k <= 1; k++) {
+                const a = ang + k * 0.2;
+                gameState.enemyProjectiles.push({
+                  x: e.x + Math.cos(a) * 18,
+                  y: e.y + Math.sin(a) * 18,
+                  vx: Math.cos(a) * 240,
+                  vy: Math.sin(a) * 240,
+                  radius: 10,
+                  damage: Math.max(8, Math.round((e.damage || 12) * 0.7)),
+                  color: '#fb923c',
+                  projStyle: 'orb',
+                  rot: a,
+                  trail: [],
+                  life: 2.2
+                });
+              }
+            }
+            triggeredLabel = (e.kind === 'archonWarden' || e.kind === 'leviathanKraken' || e.kind === 'celestialSentinel') ? '精英特攻三連發' : '蓄力震盪彈道';
           } else if (e.isMarry) {
             e.marryGreetTimer = 0.01;
-            triggeredLabel = '繞側愛心散射';
+            for (let k = -1; k <= 1; k++) {
+              const a = ang + k * 0.25;
+              gameState.enemyProjectiles.push({
+                x: e.x + Math.cos(a) * 16,
+                y: e.y + Math.sin(a) * 16,
+                vx: Math.cos(a) * 225,
+                vy: Math.sin(a) * 225,
+                radius: 10,
+                damage: Math.max(6, Math.round((e.damage || 10) * 0.65)),
+                color: '#f472b6',
+                projStyle: 'orb',
+                rot: a,
+                trail: [],
+                life: 2.0
+              });
+            }
+            triggeredLabel = '派對愛心三連彈幕';
           } else {
-            e.x += (dx / d) * Math.min(75, Math.max(0, d - 60));
-            e.y += (dy / d) * Math.min(75, Math.max(0, d - 60));
-            triggeredLabel = e.isMermaid ? '波動游弋切入' : '近身追擊壓迫';
+            gameState.shockwaves.push({ x: e.x, y: e.y, radius: 10, maxRadius: 68, life: 0.28, maxLife: 0.28, customStroke: e.isMermaid ? '#38bdf8' : '#fb7185', customFill: 'rgba(251,113,133,0.18)' });
+            gameState.enemyProjectiles.push({
+              x: e.x + (dx / d) * 14,
+              y: e.y + (dy / d) * 14,
+              vx: (dx / d) * 235,
+              vy: (dy / d) * 235,
+              radius: 9,
+              damage: Math.max(5, Math.round((e.damage || 10) * 0.65)),
+              color: e.isMermaid ? '#38bdf8' : '#fb7185',
+              projStyle: e.isMermaid ? 'tidalOrb' : 'orb',
+              rot: ang,
+              trail: [],
+              life: 2.0
+            });
+            triggeredLabel = e.isMermaid ? '深海波動衝擊' : '近戰猛擊氣波';
           }
         }
         showDexSandboxToast(`⚡ 示範動作：${triggeredLabel}`);
@@ -39862,13 +39906,15 @@
         if (!p) return;
         if (gameState.enemies.length < 5) {
           for (let i = gameState.enemies.length; i < 6; i++) {
-            spawnDexPracticeMob(dexSandbox, 'normal', { ang: (Math.PI * 2 * i) / 6, dist: 155, previewWeak: true });
+            spawnDexPracticeMob(dexSandbox, 'normal', { ang: (Math.PI * 2 * i) / 6 + 0.2, dist: 145 + (i % 2) * 30, previewWeak: true });
           }
         }
         const nearEnemy = gameState.enemies[0];
         if (nearEnemy && Math.hypot(nearEnemy.x - p.x, nearEnemy.y - p.y) > 155) {
           nearEnemy.x = p.x + 125;
           nearEnemy.y = p.y - 12;
+          nearEnemy.dexAnchorX = nearEnemy.x;
+          nearEnemy.dexAnchorY = nearEnemy.y;
         }
 
         if (dexSandbox.gearStar === 0 && gear.id !== 'elsa_beiruta') {
@@ -39904,14 +39950,36 @@
         if (gear.id === 'plastic_chain' || gear.id === 'gold_tooth_grill') {
           gameState.gems.push({ x: p.x + 42, y: p.y + 10, type: 'coin', value: 5, radius: 7, magnetPulled: true });
         }
-        if (gear.id === 'indoor_slippers' || gear.id === 'broomstick_wing' || gear.id === 'neon_bicycle_rack') {
-          dexSandbox.autoMove = true;
-          p.gearWingBladeCd = 0.01;
-          p.gearTrackCd = 0.01;
-          p.gearTrailCd = 0.01;
-          renderDexSandboxControls(gear);
+        // 原為移動觸發的裝備：固定站位也能完整展示專屬尾跡與風刃特效
+        if (gear.id === 'indoor_slippers' || gear.id === 'neon_bicycle_rack') {
+          const s = p.gearEffects?.[gear.id] || 1;
+          const color = gear.id === 'indoor_slippers' ? '#f97316' : '#22d3ee';
+          gameState.gearProjectiles.push({
+            kind: 'neonTrack', x: p.x, y: p.y, vx: 0, vy: 0,
+            radius: 56, damage: (24 + s * 12) * p.dmgMult, tickCd: 0, color, life: 2.4
+          });
+          if (nearEnemy) {
+            gameState.gearProjectiles.push({
+              kind: 'neonTrack', x: nearEnemy.x, y: nearEnemy.y, vx: 0, vy: 0,
+              radius: 48, damage: (24 + s * 12) * p.dmgMult, tickCd: 0, color, life: 2.4
+            });
+          }
+          p.gearSpeedBurstTimer = 2.0;
+          addFloatText(p.x, p.y - 38, gear.id === 'indoor_slippers' ? '🩴 拖鞋極速電熱區！' : '🚲 霓虹單車力場！', color, 13);
         }
-        // 對需要靠傷害命中觸發的裝備（如 Elsa、膠帶、厚框鏡、自瞄護目鏡等）打出真實測傷彈並觸發引擎判定
+        if (gear.id === 'broomstick_wing') {
+          const s = p.gearEffects?.broomstick_wing || 1;
+          const tgtAng = nearEnemy ? Math.atan2(nearEnemy.y - p.y, nearEnemy.x - p.x) : 0;
+          for (const off of [-0.28, 0, 0.28]) {
+            const a = tgtAng + off;
+            gameState.gearProjectiles.push({
+              kind: 'wingBlade', x: p.x, y: p.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560,
+              radius: 14, damage: (42 + s * 18) * p.dmgMult, pierce: 3, hitList: [], color: '#34d399', life: 0.95
+            });
+          }
+          addFloatText(p.x, p.y - 38, '🧹 掃帚風刃連斬！', '#34d399', 13);
+        }
+        // 對需要靠傷害命中觸發的裝備打出真實測傷判定並觸發引擎特效
         const onHitGears = new Set([
           'elsa_beiruta', 'duct_tape_crown', 'oversized_glasses', 'rgb_cyber_visor',
           'xray_shades', 'school_badge', 'street_shades', 'clown_red_nose',
@@ -39974,13 +40042,13 @@
             life: 1.5
           });
         }
-        const mob = gameState.enemies[0] || spawnDexPracticeMob(dexSandbox, 'normal', { ang: 0, dist: 50, previewWeak: true });
+        // 不移動靶子位置，直接觸發一次真實受擊／裝備反擊判定
+        const mob = gameState.enemies[0] || spawnDexPracticeMob(dexSandbox, 'normal', { ang: 0, dist: 145, previewWeak: true });
         if (mob) {
-          mob.x = p.x + 28;
-          mob.y = p.y;
+          triggerGearRetaliation(mob, true, 14);
         }
       });
-      showDexSandboxToast('💥 已生成來襲彈幕與近戰撞擊！');
+      showDexSandboxToast('💥 已發射來襲彈幕並觸發受擊反制測試！');
     }
 
     function spawnSandboxPickups() {
@@ -40216,7 +40284,7 @@
       if (entry.kind === 'hero') {
         const hero = HERO_ROSTER.find(h => h.id === entry.id);
         if (modeBadge) modeBadge.textContent = 'HERO COMBAT';
-        if (hintEl) hintEl.textContent = '點擊下方招式按鈕即可單獨試放，或切換 Lv.1~★覺醒 觀看實戰形態變化';
+        if (hintEl) hintEl.textContent = '角色與怪物靶子皆固定站位；點擊下方招式按鈕即可單發施放並切換 Lv.1～★覺醒 預覽';
 
         const row1 = document.createElement('div');
         row1.className = 'flex flex-wrap items-center gap-1.5';
@@ -40241,25 +40309,10 @@
           row1.appendChild(b);
         });
 
-        const autoCastBtn = document.createElement('button');
-        autoCastBtn.type = 'button';
-        autoCastBtn.className = `dex-sandbox-btn ${dexSandbox.autoCast ? 'is-active' : ''}`;
-        autoCastBtn.textContent = `🔁 自動連招：${dexSandbox.autoCast ? '開' : '關'}`;
-        autoCastBtn.addEventListener('click', () => {
-          SoundFX.click();
-          dexSandbox.autoCast = !dexSandbox.autoCast;
-          runWithDexSandbox(() => {
-            gameState.player?.skills?.forEach((sk, idx) => {
-              sk.timer = dexSandbox.autoCast ? (0.1 + idx * 0.25) : 99;
-            });
-          });
-          renderDexSandboxControls(entry);
-        });
-
         const targetBtn = document.createElement('button');
         targetBtn.type = 'button';
         targetBtn.className = `dex-sandbox-btn ${dexSandbox.targetMode === 'dummy' ? 'is-gold' : ''}`;
-        targetBtn.textContent = dexSandbox.targetMode === 'dummy' ? '🎯 靶子：耐久木樁' : '👾 靶子：實戰怪群';
+        targetBtn.textContent = dexSandbox.targetMode === 'dummy' ? '🎯 靶子：木樁' : '👾 靶子：怪群';
         targetBtn.addEventListener('click', () => {
           SoundFX.click();
           dexSandbox.targetMode = dexSandbox.targetMode === 'dummy' ? 'swarm' : 'dummy';
@@ -40267,23 +40320,24 @@
             gameState.enemies = [];
             const cnt = dexSandbox.targetMode === 'dummy' ? 4 : 6;
             for (let i = 0; i < cnt; i++) {
-              spawnDexPracticeMob(dexSandbox, 'normal', { ang: (Math.PI * 2 * i) / cnt, dist: 185, dummy: dexSandbox.targetMode === 'dummy', previewWeak: true });
+              spawnDexPracticeMob(dexSandbox, 'normal', { ang: (Math.PI * 2 * i) / cnt + 0.25, dist: 145 + (i % 2) * 34, dummy: dexSandbox.targetMode === 'dummy', previewWeak: true });
             }
           });
           renderDexSandboxControls(entry);
         });
 
-        const moveBtn = document.createElement('button');
-        moveBtn.type = 'button';
-        moveBtn.className = `dex-sandbox-btn ${dexSandbox.autoMove ? 'is-active' : ''}`;
-        moveBtn.textContent = `🏃 自動走位：${dexSandbox.autoMove ? '開' : '關'}`;
-        moveBtn.addEventListener('click', () => {
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'dex-sandbox-btn';
+        resetBtn.textContent = '🔄 重置';
+        resetBtn.addEventListener('click', () => {
           SoundFX.click();
-          dexSandbox.autoMove = !dexSandbox.autoMove;
+          initDexSandboxSession(entry, true);
+          renderDexDetailLeftColumn(entry);
           renderDexSandboxControls(entry);
         });
 
-        row1.append(autoCastBtn, targetBtn, moveBtn);
+        row1.append(targetBtn, resetBtn);
         container.appendChild(row1);
 
         if (hero) {
@@ -40303,33 +40357,11 @@
             });
             row2.appendChild(sbBtn);
           });
-
-          const allBtn = document.createElement('button');
-          allBtn.type = 'button';
-          allBtn.className = 'dex-sandbox-btn is-gold';
-          allBtn.textContent = '⚡ 全招齊發';
-          allBtn.addEventListener('click', () => {
-            SoundFX.click();
-            triggerSandboxAllHeroSkills();
-          });
-
-          const resetBtn = document.createElement('button');
-          resetBtn.type = 'button';
-          resetBtn.className = 'dex-sandbox-btn';
-          resetBtn.textContent = '🔄 重置';
-          resetBtn.addEventListener('click', () => {
-            SoundFX.click();
-            initDexSandboxSession(entry, true);
-            renderDexDetailLeftColumn(entry);
-            renderDexSandboxControls(entry);
-          });
-
-          row2.append(allBtn, resetBtn);
           container.appendChild(row2);
         }
       } else if (entry.kind === 'enemy' || entry.kind === 'boss') {
         if (modeBadge) modeBadge.textContent = entry.kind === 'boss' ? 'BOSS ENCOUNTER' : 'ENEMY AI';
-        if (hintEl) hintEl.textContent = '實戰場景與AI完全同步；可強制敵方立刻放招或拖曳場上角色測試閃避';
+        if (hintEl) hintEl.textContent = '角色與敵方靶子皆固定站位；可點擊「強制攻擊／放招」演示攻擊特效與彈幕';
 
         const row = document.createElement('div');
         row.className = 'flex flex-wrap items-center gap-1.5';
@@ -40355,25 +40387,19 @@
             if (entry.kind === 'boss') {
               gameState.enemies = [];
               gameState.enemyProjectiles = [];
-              spawnZombie('boss', { x: p.x + 190, y: p.y - 20, silentBoss: true });
+              const bossMob = spawnZombie('boss', { x: 185, y: -18, silentBoss: true });
+              if (bossMob) {
+                bossMob.dexAnchorX = bossMob.x;
+                bossMob.dexAnchorY = bossMob.y;
+              }
             } else {
               for (let i = 0; i < 3; i++) {
                 if (gameState.enemies.length >= 10) break;
-                spawnDexPracticeMob(dexSandbox, entry.enemyKind || 'normal', { ang: Math.random() * Math.PI * 2, dist: 190 + Math.random() * 60 });
+                spawnDexPracticeMob(dexSandbox, entry.enemyKind || 'normal', { ang: (Math.PI * 2 * (gameState.enemies.length + i)) / 6, dist: 165 + (i % 2) * 35 });
               }
             }
           });
-          showDexSandboxToast(entry.kind === 'boss' ? '👑 首領已重新降臨！' : '👥 已追加同類實戰敵人！');
-        });
-
-        const moveBtn = document.createElement('button');
-        moveBtn.type = 'button';
-        moveBtn.className = `dex-sandbox-btn ${dexSandbox.autoMove ? 'is-active' : ''}`;
-        moveBtn.textContent = `🏃 測試者走位：${dexSandbox.autoMove ? '開' : '關'}`;
-        moveBtn.addEventListener('click', () => {
-          SoundFX.click();
-          dexSandbox.autoMove = !dexSandbox.autoMove;
-          renderDexSandboxControls(entry);
+          showDexSandboxToast(entry.kind === 'boss' ? '👑 首領已重新降臨！' : '👥 已追加固定靶子怪！');
         });
 
         const counterBtn = document.createElement('button');
@@ -40397,12 +40423,11 @@
           renderDexSandboxControls(entry);
         });
 
-        row.append(actBtn, addBtn, moveBtn, counterBtn, resetBtn);
+        row.append(actBtn, addBtn, counterBtn, resetBtn);
         container.appendChild(row);
       } else if (entry.kind === 'gear') {
-        const gear = ABSURD_GEARS.find(g => g.id === entry.id) || entry;
         if (modeBadge) modeBadge.textContent = 'GEAR SANDBOX';
-        if (hintEl) hintEl.textContent = '實戰掛載該裝備並直接觸發技能／反傷／冰結／掉寶特效，也可切換星級比較！';
+        if (hintEl) hintEl.textContent = '角色與靶子皆固定站位；切換星級並點擊下方按鈕即可實戰演示裝備技能與特效';
 
         const row1 = document.createElement('div');
         row1.className = 'flex flex-wrap items-center gap-1.5';
@@ -40432,17 +40457,7 @@
           renderDexSandboxControls(entry);
         });
 
-        const moveBtn = document.createElement('button');
-        moveBtn.type = 'button';
-        moveBtn.className = `dex-sandbox-btn ${dexSandbox.autoMove ? 'is-active' : ''}`;
-        moveBtn.textContent = `🏃 衝刺移動：${dexSandbox.autoMove ? '開' : '關'}`;
-        moveBtn.addEventListener('click', () => {
-          SoundFX.click();
-          dexSandbox.autoMove = !dexSandbox.autoMove;
-          renderDexSandboxControls(entry);
-        });
-
-        row1.append(heroSkillBtn, moveBtn);
+        row1.append(heroSkillBtn);
         container.appendChild(row1);
 
         const row2 = document.createElement('div');
@@ -41518,47 +41533,7 @@
           closeDexLightbox();
         }
       });
-      const previewCanvasEl = document.getElementById('dex-preview-canvas');
-      if (previewCanvasEl) {
-        const updateSandboxPointer = ev => {
-          if (!dexSandbox || !dexSandbox.pointerDown) return;
-          const rect = previewCanvasEl.getBoundingClientRect();
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height / 2;
-          const dx = ev.clientX - cx;
-          const dy = ev.clientY - cy;
-          const dist = Math.hypot(dx, dy);
-          dexSandbox.input.joyActive = true;
-          dexSandbox.input.joyStartX = cx;
-          dexSandbox.input.joyStartY = cy;
-          dexSandbox.input.joyCurrX = ev.clientX;
-          dexSandbox.input.joyCurrY = ev.clientY;
-          if (dist > 8) {
-            const clamped = Math.min(dist, 65) / 65;
-            dexSandbox.input.joyDx = (dx / dist) * clamped;
-            dexSandbox.input.joyDy = (dy / dist) * clamped;
-          } else {
-            dexSandbox.input.joyDx = 0;
-            dexSandbox.input.joyDy = 0;
-          }
-        };
-        const endSandboxPointer = () => {
-          if (!dexSandbox) return;
-          dexSandbox.pointerDown = false;
-          dexSandbox.input.joyActive = false;
-          dexSandbox.input.joyDx = 0;
-          dexSandbox.input.joyDy = 0;
-        };
-        previewCanvasEl.addEventListener('pointerdown', ev => {
-          if (!dexSandbox) return;
-          dexSandbox.pointerDown = true;
-          try { previewCanvasEl.setPointerCapture(ev.pointerId); } catch {}
-          updateSandboxPointer(ev);
-        });
-        previewCanvasEl.addEventListener('pointermove', updateSandboxPointer);
-        previewCanvasEl.addEventListener('pointerup', endSandboxPointer);
-        previewCanvasEl.addEventListener('pointercancel', endSandboxPointer);
-      }
+      // 圖鑑沙盒角色與怪物靶子均固定站位，不接受拖曳移動
       document.querySelectorAll('[data-dex-open]').forEach(button => {
         button.addEventListener('click', () => {
           SoundFX.click();

@@ -36,7 +36,7 @@
     opacity: 0.85;
   }
   100% {
-    transform: translate3d(26px, 105vh, 0) rotate(260deg);
+    transform: translate3d(26px, 105dvh, 0) rotate(260deg);
     opacity: 0;
   }
 }
@@ -139,7 +139,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
 }
 
 .xmas-modal-backdrop.hidden {
@@ -150,7 +150,7 @@
   position: relative;
   width: 100%;
   max-width: 960px;
-  max-height: 92vh;
+  max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   border-radius: 22px;
@@ -385,7 +385,7 @@
 .xmas-submodal-card {
   width: 100%;
   max-width: 680px;
-  max-height: 86vh;
+  max-height: 86dvh;
   display: flex;
   flex-direction: column;
   border-radius: 20px;
@@ -504,6 +504,19 @@
 .xmas-btn-festive:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+@media (max-width: 420px) {
+  .xmas-modal-panel { border-radius: 16px; }
+  .xmas-modal-header { padding: 10px 12px; gap: 8px; }
+  .xmas-modal-body { padding: 10px 10px 14px; gap: 10px; }
+  .xmas-dungeon-hero, .xmas-section-card, .xmas-rail-card, .xmas-supply-mini { padding: 10px; }
+  .xmas-quest-grid, .xmas-milestone-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .xmas-modal-header { padding: 8px 14px; }
+  .xmas-modal-body { padding: 10px 14px 12px; gap: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
